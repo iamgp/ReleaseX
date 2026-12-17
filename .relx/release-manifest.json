@@ -4,9 +4,9 @@
   "release_mode": "single",
   "preparation_base": {
     "ref_name": "main",
-    "commit": "ae08635d0a38dc6bc37573ca8bb8ab4327f9cf90"
+    "commit": "3049946b7d818638963ae375c5c08d4147de1813"
   },
-  "source_digest": "5d30f33f120cf867c82a0e55b157aeb0bf9ffbcc3888319c079e40274b5670a4",
+  "source_digest": "a08f8cbe1ff2dcb3238c8ed39ade9a574370607bfaf96578687c10b4e4ab1af1",
   "covered_paths": [
     ".agents/resume",
     ".agents/setup",
@@ -74,6 +74,7 @@
     "src/version_files/toml.rs",
     "src/workspace_plan.rs",
     "tests/action_metadata.rs",
+    "tests/commit_overrides.rs",
     "tests/edge_cases.rs",
     "tests/github_api.rs",
     "tests/independent_releases.rs",
@@ -93,19 +94,19 @@
       "path": ".",
       "selected": true,
       "selection_reason": "single-package repository",
-      "current_version": "1.9.3",
-      "next_version": "1.9.4",
-      "bump": "patch",
+      "current_version": "1.9.4",
+      "next_version": "1.10.0",
+      "bump": "minor",
       "baseline": {
         "kind": "none",
         "reference": null,
         "commit": null
       },
-      "release_tag": "v1.9.4",
+      "release_tag": "v1.10.0",
       "changes": [
         {
-          "id": "ae08635d0a38dc6bc37573ca8bb8ab4327f9cf90",
-          "message": "fix: inherit submodule authentication (#70)"
+          "id": "3049946b7d818638963ae375c5c08d4147de1813",
+          "message": "feat: correct merged commits with [[commit_overrides]] (#72)\n\nA merged commit with the wrong type or breaking marker could only be fixed\nby rewriting the release branch. [[commit_overrides]] in relx.toml maps a\ncommit SHA (or 7+ character prefix) to the conventional message relx should\nread instead, for the version bump, the changelog, promotion previews and\nlint."
         }
       ]
     }
