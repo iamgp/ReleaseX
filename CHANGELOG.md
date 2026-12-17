@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.10.0] - 2026-12-17
+
+### Added
+- correct merged commits with [[commit_overrides]] ([#72](https://github.com/iamgp/ReleaseX/issues/72))
+
+### Contributors
+Thanks to our contributors for this release:
+- @iamgp (1 commit)
+
+---
+Full Changelog: https://github.com/iamgp/ReleaseX/compare/v1.9.4...v1.10.0
+
 ## [1.9.4] - 2026-09-07
 
 ### Fixed
