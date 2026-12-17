@@ -12,10 +12,10 @@ pub fn run(cli: &Cli, args: &LintArgs) -> Result<()> {
     let config = Config::load(&cli.config_path())?;
     config.validate()?;
 
-    let commits = match &args.since {
+    let commits = config.apply_commit_overrides(match &args.since {
         Some(tag) => repo.commits_since_tag(tag)?,
         None => repo.commits_since_latest_tag()?,
-    };
+    });
 
     let mut offenders = Vec::new();
     for commit in &commits {

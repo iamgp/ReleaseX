@@ -31,9 +31,71 @@ pub struct Config {
     pub ci: CiConfig,
     #[serde(default)]
     pub channels: Vec<ChannelConfig>,
+    /// Corrected messages for commits already on the release branch.
+    #[serde(default)]
+    pub commit_overrides: Vec<CommitOverrideConfig>,
+}
+
+/// Replaces the message relx reads for one commit, so a merged commit with the
+/// wrong conventional type or breaking marker can be corrected without
+/// rewriting history. The override drives the version bump and the changelog.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommitOverrideConfig {
+    /// Full commit SHA, or an unambiguous prefix of at least 7 hex characters.
+    pub commit: String,
+    /// The conventional commit message to use instead of the recorded one.
+    pub message: String,
+}
+
+fn validate_commit_overrides(overrides: &[CommitOverrideConfig]) -> Result<()> {
+    for (index, entry) in overrides.iter().enumerate() {
+        let commit = entry.commit.trim();
+        if commit.len() < 7 || commit.len() > 40 || !commit.chars().all(|c| c.is_ascii_hexdigit()) {
+            bail!(
+                "commit_overrides[{index}].commit must be a commit SHA or a prefix of at least 7 hex characters"
+            );
+        }
+        if let Err(error) =
+            crate::conventional_commits::ConventionalCommit::parse_message(&entry.message)
+        {
+            bail!("commit_overrides[{index}].message is not a conventional commit: {error}");
+        }
+        for other in &overrides[..index] {
+            let a = other.commit.trim().to_ascii_lowercase();
+            let b = commit.to_ascii_lowercase();
+            if a.starts_with(&b) || b.starts_with(&a) {
+                bail!(
+                    "commit_overrides[{index}].commit overlaps another override ({})",
+                    other.commit
+                );
+            }
+        }
+    }
+    Ok(())
 }
 
 impl Config {
+    /// Apply `[[commit_overrides]]` to commits read from git.
+    pub fn apply_commit_overrides(
+        &self,
+        mut commits: Vec<crate::git::CommitSummary>,
+    ) -> Vec<crate::git::CommitSummary> {
+        if self.commit_overrides.is_empty() {
+            return commits;
+        }
+        for commit in &mut commits {
+            let id = commit.id.to_ascii_lowercase();
+            if let Some(entry) = self
+                .commit_overrides
+                .iter()
+                .find(|entry| id.starts_with(&entry.commit.trim().to_ascii_lowercase()))
+            {
+                commit.message = entry.message.trim().to_string();
+            }
+        }
+        commits
+    }
+
     pub fn load(path: &Path) -> Result<Self> {
         let raw = fs::read_to_string(path)
             .with_context(|| format!("failed to read config {}", path.display()))?;
@@ -71,6 +133,8 @@ impl Config {
         for version_file in &self.version_files {
             validate_version_file(version_file)?;
         }
+
+        validate_commit_overrides(&self.commit_overrides)?;
 
         validate_workspace_config(&self.workspace)?;
         validate_replacements(&self.release.replacements)?;

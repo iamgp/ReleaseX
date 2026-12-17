@@ -238,6 +238,7 @@ mod tests {
             promotion: Default::default(),
             ci: CiConfig::default(),
             channels: Vec::new(),
+            commit_overrides: Vec::new(),
         }
     }
 

@@ -99,7 +99,7 @@ pub fn analyze_with(
     if config.monorepo.is_multi_package() {
         analyze_monorepo(repo, config, options, None)
     } else {
-        let commits = repo.commits_since_latest_tag()?;
+        let commits = config.apply_commit_overrides(repo.commits_since_latest_tag()?);
         analyze_single_package(repo, config, commits)
     }
 }
@@ -111,7 +111,7 @@ pub fn analyze_since(
 ) -> Result<ReleaseAnalysis> {
     config.validate()?;
 
-    let commits = repo.commits_since_tag(since_tag)?;
+    let commits = config.apply_commit_overrides(repo.commits_since_tag(since_tag)?);
     if config.monorepo.is_multi_package() {
         analyze_monorepo(repo, config, &AnalyzeOptions::default(), Some(commits))
     } else {
@@ -205,7 +205,8 @@ fn analyze_monorepo(
         )?;
         let commits = match &shared_commits {
             Some(commits) => commits.clone(),
-            None => repo.commits_since_commit(baseline.commit.as_deref())?,
+            None => config
+                .apply_commit_overrides(repo.commits_since_commit(baseline.commit.as_deref())?),
         };
         let package_commits = if exclusive {
             commits_for_package_exclusive(&commits, &definition.root, &definitions, config)
