@@ -152,7 +152,7 @@ pub fn plan_from_range(
     head_sha: &str,
     base_sha: &str,
 ) -> Result<PromotionPlan> {
-    let commits = repo.commits_in_range(base_sha, head_sha)?;
+    let commits = config.apply_commit_overrides(repo.commits_in_range(base_sha, head_sha)?);
     let conventional = commits
         .iter()
         .filter_map(|commit| ConventionalCommit::parse_message(&commit.message).ok())

@@ -127,6 +127,7 @@ fn build_config(repo: Option<&GitRepository>, repo_root: &Path) -> InitPlan {
             promotion: Default::default(),
             ci: Default::default(),
             channels: Vec::new(),
+            commit_overrides: Vec::new(),
         },
         extra_files,
     }

@@ -269,6 +269,18 @@ metadata, and emit an explicit PyPI install verification command. Final releases
 created with `relx release pr --finalize` select packages currently on prerelease
 versions and rewrite those constraints back to stable versions.
 
+## `[[commit_overrides]]`
+
+Correct a commit that is already on the release branch without rewriting history. relx reads `message` instead of the commit's recorded message, for both the version bump and the changelog.
+
+```toml
+[[commit_overrides]]
+commit = "b865ea86723507b38f82ea2949082993d216114f"  # full SHA or a prefix of 7+ hex characters
+message = "feat(search): replace the search backend (#7)"
+```
+
+Use it to drop a breaking marker (`!` or a `BREAKING CHANGE:` footer), change a commit's type, or fix a message that is not a conventional commit. `message` must be a valid conventional commit, and two overrides may not match the same commit. An override only applies while its commit is unreleased, so it can be removed after the release that includes the commit.
+
 ## `[[channels]]`
 
 Channels map branches to release behavior.
